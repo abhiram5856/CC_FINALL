@@ -1,6 +1,7 @@
 // events.js - Events and Opportunities functionality
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Section elements
     const listEl = document.getElementById('eventsList');
     const loadingEl = document.getElementById('eventsLoading');
     const feedSection = document.getElementById('feedSection');
@@ -8,6 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const eventDetails = document.getElementById('eventDetails');
     const oppsSection = document.getElementById('oppsSection');
     const oppsList = document.getElementById('oppsList');
+    
+    // Filter elements
     const searchInput = document.getElementById('searchInput');
     const categoryFilter = document.getElementById('categoryFilter');
     const dateFilter = document.getElementById('dateFilter');
@@ -15,24 +18,84 @@ document.addEventListener('DOMContentLoaded', () => {
     const oppsSearch = document.getElementById('oppsSearch');
     const oppsTypeFilter = document.getElementById('oppsTypeFilter');
     const oppsFieldFilter = document.getElementById('oppsFieldFilter');
+    
+    // Notification elements
+    const notificationsBtn = document.getElementById('notifications-btn');
+    const notificationsDropdown = document.getElementById('notifications-dropdown');
+    const notificationBadge = document.getElementById('notification-badge');
+    const clearAllNotificationsBtn = document.getElementById('clear-all-notifications');
+    
+    // Theme toggle
+    const themeToggle = document.getElementById('theme-toggle');
 
-    // Event listeners
-    document.getElementById('eventsBtn').onclick = (e) => {
+    // Toggle notifications dropdown
+    if (notificationsBtn && notificationsDropdown) {
+        notificationsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notificationsDropdown.style.display = 
+                notificationsDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!notificationsBtn.contains(e.target) && !notificationsDropdown.contains(e.target)) {
+                notificationsDropdown.style.display = 'none';
+            }
+        });
+    }
+    
+    // Clear all notifications
+    if (clearAllNotificationsBtn) {
+        clearAllNotificationsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const notificationsList = document.querySelector('.notifications-list');
+            if (notificationsList) {
+                notificationsList.innerHTML = `
+                    <div class="notification-item">
+                        <div class="notification-icon-item">ℹ️</div>
+                        <div class="notification-content">
+                            <div class="notification-title">No notifications</div>
+                            <div class="notification-text">You have no new notifications</div>
+                        </div>
+                    </div>`;
+                notificationBadge.style.display = 'none';
+            }
+        });
+    }
+    
+    // Theme toggle functionality
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            themeToggle.innerHTML = isDark ? '☀️' : '🌙';
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+        
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeToggle.innerHTML = '☀️';
+        }
+    }
+    
+    // Event listeners for section switching
+    document.getElementById('eventsBtn')?.addEventListener('click', (e) => {
         e.preventDefault();
         showSection('feed');
-    };
+    });
     
-    document.getElementById('oppsBtn').onclick = (e) => {
+    document.getElementById('oppsBtn')?.addEventListener('click', (e) => {
         e.preventDefault();
         showSection('opps');
-        // Add a small delay to ensure the section is visible before scrolling
+        // Scroll to opportunities section
         setTimeout(() => {
             const oppsSection = document.getElementById('oppsSection');
             if (oppsSection) {
                 oppsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         }, 50);
-    };
+    });
     
     document.getElementById('backToFeed').onclick = (e) => {
         e.preventDefault();

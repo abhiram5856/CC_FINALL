@@ -9,6 +9,7 @@
     }
 
     function viewProfile() {
+        // Always go to profile page, let the profile page handle authentication
         window.location.href = 'profile.html';
     }
 

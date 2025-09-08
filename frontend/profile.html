@@ -328,44 +328,53 @@
 
 	// Profile page functionality
 	async function loadProfileData() {
-		console.log('Loading profile data...');
 		try {
-			let userData = null;
+			console.log('Loading profile data...');
 			
-			// Check Firebase auth first
-			if (window.firebaseAuth) {
+			// First check if user is authenticated with Firebase
+			if (typeof firebase !== 'undefined' && firebase.apps.length > 0) {
 				try {
-					const user = firebaseAuth.currentUser;
+					const user = firebase.auth().currentUser;
 					if (user) {
 						console.log('Firebase user found:', user.uid);
-						const doc = await firestore.collection('users').doc(user.uid).get();
-						if (doc.exists) {
-							userData = { ...doc.data(), email: user.email };
-							console.log('User data from Firestore:', userData);
+						try {
+							const doc = await firebase.firestore().collection('users').doc(user.uid).get();
+							if (doc.exists) {
+								const userData = { ...doc.data(), email: user.email };
+								console.log('User data from Firestore:', userData);
+								updateProfileUI(userData);
+								return;
+							}
+						} catch (firestoreError) {
+							console.error('Firestore error:', firestoreError);
 						}
 					}
-				} catch (firebaseError) {
-					console.error('Firebase error:', firebaseError);
+				} catch (authError) {
+					console.error('Firebase auth error:', authError);
 				}
 			}
 
-			// Fallback to localStorage if Firebase fails or no data
-			if (!userData) {
-				console.log('Trying to load from localStorage...');
-				const currentUser = localStorage.getItem('gm_current');
-				if (currentUser) {
+			// Fallback to localStorage if Firebase not available or no Firebase user
+			console.log('Trying to load from localStorage...');
+			const currentUser = localStorage.getItem('gm_current');
+			if (currentUser) {
+				try {
 					const users = JSON.parse(localStorage.getItem('gm_users') || '[]');
-					userData = users.find(u => u.email === currentUser);
-					console.log('User data from localStorage:', userData);
+					const userData = users.find(u => u.email === currentUser);
+					if (userData) {
+						console.log('User data from localStorage:', userData);
+						updateProfileUI(userData);
+						return;
+					}
+				} catch (e) {
+					console.error('Error reading from localStorage:', e);
 				}
 			}
 
-			if (userData) {
-				updateProfileUI(userData);
-			} else {
-				console.log('No user data found, redirecting to login');
-				window.location.href = 'auth.html#signin';
-			}
+			// If we get here, no valid user was found
+			console.log('No authenticated user found, redirecting to login');
+			const returnUrl = window.location.pathname;
+			window.location.href = `auth.html#signin?returnUrl=${encodeURIComponent(returnUrl)}`;
 		} catch (error) {
 			console.error('Error loading profile:', error);
 			showAlert('Error loading profile. Please try again.', 'error');
@@ -685,5 +694,16 @@ function openEditProfileModal() {
 		setupPasswordToggles();
 	});
 	</script>
+
+	<!-- Firebase SDKs -->
+	<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+	<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+	<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+	
+	<!-- Firebase configuration -->
+	<script src="firebase.js"></script>
+	
+	<!-- Shared functionality -->
+	<script src="shared.js"></script>
 </body>
 </html>
